@@ -1,0 +1,445 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Search,
+  Users,
+  Mail,
+  Calendar,
+  BookOpen,
+  Award,
+  MoreVertical,
+  Eye,
+  Mail as MailIcon,
+  UserCheck,
+  UserX,
+  Plus,
+  UserPlus,
+} from 'lucide-react';
+import { AdminSidebar } from '@/components/AdminSidebar';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
+import { api } from '@/lib/api';
+import { useToast } from '@/hooks/use-toast';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+interface Student {
+  id: number;
+  name: string;
+  email: string;
+  company?: string;
+  role: string;
+  created_at: string;
+}
+
+export const AdminStudents: React.FC = () => {
+  const { toast } = useToast();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [students, setStudents] = useState<Student[]>([]);
+  const [courses, setCourses] = useState<any[]>([]);
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    company: '',
+    phone: '',
+    position: '',
+  });
+  const [selectedCourse, setSelectedCourse] = useState<string>('');
+
+  useEffect(() => {
+    loadStudents();
+    loadCourses();
+  }, []);
+
+  const loadStudents = async () => {
+    try {
+      const data = await api.getUsers();
+      setStudents(data.filter((u: any) => u.role === 'student'));
+    } catch (error) {
+      toast({
+        title: 'Erro',
+        description: 'Não foi possível carregar os alunos',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const loadCourses = async () => {
+    try {
+      const data = await api.getCourses();
+      // Garantir que seja um array
+      setCourses(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Erro ao carregar cursos:', error);
+      setCourses([]); // Garantir que seja um array mesmo em caso de erro
+      toast({
+        title: 'Erro',
+        description: 'Não foi possível carregar os cursos',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const filteredStudents = students.filter(student => {
+    const matchesSearch = 
+      student.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      student.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (student.company && student.company.toLowerCase().includes(searchQuery.toLowerCase()));
+    
+    return matchesSearch;
+  });
+
+  const handleCreate = async () => {
+    if (!formData.name || !formData.email || !formData.password) {
+      toast({
+        title: 'Erro',
+        description: 'Preencha todos os campos obrigatórios',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    try {
+      await api.createUser({
+        ...formData,
+        role: 'student',
+      });
+      toast({
+        title: 'Sucesso',
+        description: 'Aluno cadastrado com sucesso',
+      });
+      setIsCreateDialogOpen(false);
+      setFormData({ name: '', email: '', password: '', company: '', phone: '', position: '' });
+      loadStudents();
+    } catch (error: any) {
+      toast({
+        title: 'Erro',
+        description: error.message || error.detail || 'Não foi possível cadastrar o aluno',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleAssignCourse = async () => {
+    if (!selectedStudent || !selectedCourse) {
+      toast({
+        title: 'Erro',
+        description: 'Selecione um aluno e um curso',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    try {
+      await api.createEnrollment({
+        user_id: selectedStudent.id,
+        course_id: Number(selectedCourse),
+      });
+      toast({
+        title: 'Sucesso',
+        description: 'Curso atribuído com sucesso',
+      });
+      setIsAssignDialogOpen(false);
+      setSelectedStudent(null);
+      setSelectedCourse('');
+    } catch (error: any) {
+      toast({
+        title: 'Erro',
+        description: error.error || 'Não foi possível atribuir o curso',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleViewProfile = (studentId: number) => {
+    // TODO: Navegar para perfil do estudante
+    console.log('Ver perfil:', studentId);
+  };
+
+  const handleSendEmail = (student: Student) => {
+    // TODO: Implementar envio de email
+    console.log('Enviar email para:', student.email);
+  };
+
+  const handleToggleStatus = (student: Student) => {
+    // TODO: Implementar alteração de status
+    console.log('Alterar status:', student.id, student.status === 'active' ? 'inactive' : 'active');
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex w-full">
+      <AdminSidebar 
+        collapsed={sidebarCollapsed} 
+        onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} 
+      />
+
+      <main className={cn(
+        "transition-all duration-300 min-h-screen flex-1",
+        sidebarCollapsed ? "ml-[72px]" : "ml-64"
+      )}>
+        <div className="p-6 lg:p-8 max-w-7xl">
+          {/* Header */}
+          <header className="flex items-center justify-between mb-8">
+            <div>
+              <h1 className="text-2xl font-bold text-foreground mb-1">
+                Gerenciar Alunos
+              </h1>
+              <p className="text-muted-foreground">
+                Visualize, cadastre e gerencie todos os alunos da plataforma.
+              </p>
+            </div>
+            <Button size="lg" className="gap-2" onClick={() => setIsCreateDialogOpen(true)}>
+              <Plus size={18} />
+              Cadastrar Aluno
+            </Button>
+          </header>
+
+          {/* Filter Bar */}
+          <div className="glass-card p-4 mb-6">
+            <div className="flex flex-col md:flex-row gap-4">
+              <div className="relative flex-1 max-w-md">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+                <Input
+                  placeholder="Buscar alunos..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+              
+            </div>
+          </div>
+
+          {/* Students Table */}
+          <div className="glass-card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left py-4 px-6 text-sm font-medium text-muted-foreground">
+                      Aluno
+                    </th>
+                    <th className="text-left py-4 px-6 text-sm font-medium text-muted-foreground">
+                      Empresa
+                    </th>
+                    <th className="text-right py-4 px-6 text-sm font-medium text-muted-foreground">
+                      Ações
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredStudents.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="py-12 text-center">
+                        <Users className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+                        <p className="text-muted-foreground">
+                          {searchQuery 
+                            ? 'Nenhum aluno encontrado com os filtros aplicados.' 
+                            : 'Nenhum aluno cadastrado.'}
+                        </p>
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredStudents.map((student) => (
+                      <tr 
+                        key={student.id} 
+                        className="table-row-hover border-b border-border last:border-0"
+                      >
+                        <td className="py-4 px-6">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-accent flex items-center justify-center">
+                              <Users size={18} className="text-primary" />
+                            </div>
+                            <div>
+                              <p className="font-medium text-foreground">{student.name}</p>
+                              <p className="text-sm text-muted-foreground">{student.email}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-4 px-6">
+                          <span className="text-sm text-foreground">{student.company || '-'}</span>
+                        </td>
+                        <td className="py-4 px-6">
+                          <div className="flex items-center justify-end gap-1">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                  <MoreVertical size={14} />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => {
+                                  setSelectedStudent(student);
+                                  setIsAssignDialogOpen(true);
+                                }}>
+                                  <UserPlus size={14} className="mr-2" />
+                                  Atribuir Curso
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleSendEmail(student)}>
+                                  <MailIcon size={14} className="mr-2" />
+                                  Enviar E-mail
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* Create Student Dialog */}
+      <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cadastrar Novo Aluno</DialogTitle>
+            <DialogDescription>
+              Preencha as informações para cadastrar um novo aluno.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="name">Nome Completo *</Label>
+              <Input
+                id="name"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="Nome do aluno"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">E-mail *</Label>
+              <Input
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                placeholder="email@exemplo.com"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Senha *</Label>
+              <Input
+                id="password"
+                type="password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                placeholder="Senha do aluno"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="company">Empresa</Label>
+              <Input
+                id="company"
+                value={formData.company}
+                onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                placeholder="Nome da empresa"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="phone">Telefone</Label>
+                <Input
+                  id="phone"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  placeholder="(00) 00000-0000"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="position">Cargo</Label>
+                <Input
+                  id="position"
+                  value={formData.position}
+                  onChange={(e) => setFormData({ ...formData, position: e.target.value })}
+                  placeholder="Cargo"
+                />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={handleCreate}>
+              Cadastrar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Assign Course Dialog */}
+      <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Atribuir Curso</DialogTitle>
+            <DialogDescription>
+              Selecione o curso que deseja atribuir ao aluno {selectedStudent?.name}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="course">Curso *</Label>
+              <Select value={selectedCourse} onValueChange={setSelectedCourse}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione um curso" />
+                </SelectTrigger>
+                <SelectContent>
+                  {Array.isArray(courses) && courses.map((course) => (
+                    <SelectItem key={course.id} value={course.id.toString()}>
+                      {course.code} - {course.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => {
+              setIsAssignDialogOpen(false);
+              setSelectedStudent(null);
+              setSelectedCourse('');
+            }}>
+              Cancelar
+            </Button>
+            <Button onClick={handleAssignCourse}>
+              Atribuir Curso
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default AdminStudents;
