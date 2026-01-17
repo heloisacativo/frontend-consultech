@@ -21,7 +21,7 @@ class AnalyticsController:
             first_day_month = datetime.utcnow().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
             enrollments_this_month = Enrollment.query.filter(
                 Enrollment.created_at >= first_day_month
-            ).count() if total_enrollments > 0 else 0
+                ).count() if total_enrollments > 0 else 0
             
             # Cursos concluídos
             completed_courses = Enrollment.query.filter_by(status='completed').count()

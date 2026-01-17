@@ -31,3 +31,8 @@ class Config:
     MAX_CONTENT_LENGTH = 500 * 1024 * 1024  # 500MB
     ALLOWED_VIDEO_EXTENSIONS = {'.mp4', '.webm', '.ogg', '.mov', '.avi'}
     ALLOWED_IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
+    
+    # Configurações padrão de certificado
+    DEFAULT_ISSUER_NAME = os.getenv("DEFAULT_ISSUER_NAME", "PEDRO LUCAS ARAÚJO GUTERRES")
+    DEFAULT_ISSUER_CPF = os.getenv("DEFAULT_ISSUER_CPF", "705.605.372-63")
+    DEFAULT_ISSUER_LOCATION = os.getenv("DEFAULT_ISSUER_LOCATION", "MANAUS/AM")

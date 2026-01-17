@@ -57,6 +57,7 @@ export const CourseEdit: React.FC = () => {
   const [videos, setVideos] = useState<Video[]>([]);
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [certificateTemplates, setCertificateTemplates] = useState<any[]>([]);
+  const [loadingTemplates, setLoadingTemplates] = useState(true);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string>('');
 
@@ -69,10 +70,23 @@ export const CourseEdit: React.FC = () => {
 
   const loadCertificateTemplates = async () => {
     try {
+      setLoadingTemplates(true);
       const templates = await api.getCertificateTemplates();
+      console.log('Templates carregados:', templates);
       setCertificateTemplates(Array.isArray(templates) ? templates : []);
+      if (!Array.isArray(templates) || templates.length === 0) {
+        console.warn('Nenhum template de certificado encontrado');
+      }
     } catch (error) {
       console.error('Erro ao carregar templates de certificado:', error);
+      setCertificateTemplates([]);
+      toast({
+        title: 'Aviso',
+        description: 'Não foi possível carregar os templates de certificado',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoadingTemplates(false);
     }
   };
 
@@ -274,31 +288,38 @@ export const CourseEdit: React.FC = () => {
 
       <main className={cn(
         "transition-all duration-300 min-h-screen flex-1",
-        sidebarCollapsed ? "ml-[72px]" : "ml-64"
+        "lg:ml-64",
+        sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-64",
+        "w-full"
       )}>
-        <div className="p-6 lg:p-8 max-w-5xl">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
           {/* Header */}
-          <div className="flex items-center gap-4 mb-8">
-            <Button variant="ghost" size="icon" onClick={() => navigate('/admin/courses')}>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-6 sm:mb-8">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => navigate('/admin/courses')}
+              className="sm:relative absolute top-4 right-4 sm:top-0 sm:right-0 sm:static"
+            >
               <ArrowLeft size={20} />
             </Button>
-            <div>
-              <h1 className="text-2xl font-bold text-foreground">
+            <div className="flex-1">
+              <h1 className="text-xl sm:text-2xl font-bold text-foreground">
                 {id ? 'Editar Curso' : 'Novo Curso'}
               </h1>
-              <p className="text-muted-foreground">
+              <p className="text-sm sm:text-base text-muted-foreground">
                 {id ? 'Atualize as informações do curso' : 'Crie um novo curso com vídeos e quiz'}
               </p>
             </div>
           </div>
 
           {/* Form */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* Basic Info */}
-            <div className="glass-card p-6">
-              <h2 className="text-lg font-semibold mb-4">Informações Básicas</h2>
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+            <div className="glass-card p-4 sm:p-6">
+              <h2 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4">Informações Básicas</h2>
+              <div className="space-y-3 sm:space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="code">Código do Curso *</Label>
                     <Input
@@ -354,7 +375,7 @@ export const CourseEdit: React.FC = () => {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="image">Imagem do Curso</Label>
-                  <div className="flex gap-4 items-center">
+                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center">
                     <Input
                       id="image"
                       type="file"
@@ -370,13 +391,13 @@ export const CourseEdit: React.FC = () => {
                           reader.readAsDataURL(file);
                         }
                       }}
-                      className="flex-1"
+                      className="flex-1 w-full"
                     />
                     {imagePreview && (
                       <img 
                         src={imagePreview} 
                         alt="Preview" 
-                        className="w-20 h-20 object-cover rounded-lg"
+                        className="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-lg"
                       />
                     )}
                   </div>
@@ -395,11 +416,21 @@ export const CourseEdit: React.FC = () => {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">Nenhum</SelectItem>
-                      {certificateTemplates.map((template) => (
-                        <SelectItem key={template.id} value={template.id.toString()}>
-                          {template.name}
+                      {loadingTemplates ? (
+                        <SelectItem value="loading" disabled>
+                          Carregando templates...
                         </SelectItem>
-                      ))}
+                      ) : certificateTemplates.length === 0 ? (
+                        <SelectItem value="no-templates" disabled>
+                          Nenhum template disponível
+                        </SelectItem>
+                      ) : (
+                        certificateTemplates.map((template) => (
+                          <SelectItem key={template.id} value={template.id.toString()}>
+                            {template.name} {template.description ? `- ${template.description}` : ''}
+                          </SelectItem>
+                        ))
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
@@ -407,23 +438,23 @@ export const CourseEdit: React.FC = () => {
             </div>
 
             {/* Videos */}
-            <div className="glass-card p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold">Vídeos do Curso</h2>
-                <Button onClick={addVideo} size="sm">
+            <div className="glass-card p-4 sm:p-6">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-4">
+                <h2 className="text-base sm:text-lg font-semibold">Vídeos do Curso</h2>
+                <Button onClick={addVideo} size="sm" className="w-full sm:w-auto">
                   <Plus size={16} className="mr-2" />
                   Adicionar Vídeo
                 </Button>
               </div>
               <div className="space-y-4">
                 {videos.map((video, index) => (
-                  <div key={index} className="p-4 border border-border rounded-lg space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Video size={20} className="text-primary" />
-                        <span className="font-medium">Vídeo {index + 1}</span>
+                  <div key={index} className="p-3 sm:p-4 border border-border rounded-lg space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <Video size={18} className="text-primary flex-shrink-0" />
+                        <span className="font-medium text-sm sm:text-base truncate">Vídeo {index + 1}</span>
                       </div>
-                      <Button variant="ghost" size="icon" onClick={() => removeVideo(index)}>
+                      <Button variant="ghost" size="icon" onClick={() => removeVideo(index)} className="flex-shrink-0">
                         <Trash2 size={16} />
                       </Button>
                     </div>
@@ -475,23 +506,23 @@ export const CourseEdit: React.FC = () => {
             </div>
 
             {/* Quizzes */}
-            <div className="glass-card p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold">Quiz Final</h2>
-                <Button onClick={addQuiz} size="sm">
+            <div className="glass-card p-4 sm:p-6">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-4">
+                <h2 className="text-base sm:text-lg font-semibold">Quiz Final</h2>
+                <Button onClick={addQuiz} size="sm" className="w-full sm:w-auto">
                   <Plus size={16} className="mr-2" />
                   Adicionar Pergunta
                 </Button>
               </div>
               <div className="space-y-4">
                 {quizzes.map((quiz, quizIndex) => (
-                  <div key={quizIndex} className="p-4 border border-border rounded-lg space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <FileQuestion size={20} className="text-primary" />
-                        <span className="font-medium">Pergunta {quizIndex + 1}</span>
+                  <div key={quizIndex} className="p-3 sm:p-4 border border-border rounded-lg space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <FileQuestion size={18} className="text-primary flex-shrink-0" />
+                        <span className="font-medium text-sm sm:text-base truncate">Pergunta {quizIndex + 1}</span>
                       </div>
-                      <Button variant="ghost" size="icon" onClick={() => removeQuiz(quizIndex)}>
+                      <Button variant="ghost" size="icon" onClick={() => removeQuiz(quizIndex)} className="flex-shrink-0">
                         <Trash2 size={16} />
                       </Button>
                     </div>
@@ -507,16 +538,18 @@ export const CourseEdit: React.FC = () => {
                       <div className="space-y-2">
                         <Label>Opções de Resposta</Label>
                         {quiz.options.map((option, optionIndex) => (
-                          <div key={optionIndex} className="flex items-center gap-2">
+                          <div key={optionIndex} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                             <Input
                               value={option}
                               onChange={(e) => updateQuizOption(quizIndex, optionIndex, e.target.value)}
                               placeholder={`Opção ${optionIndex + 1}`}
+                              className="flex-1"
                             />
                             <Button
                               variant={quiz.correct_answer === optionIndex ? 'default' : 'outline'}
                               size="sm"
                               onClick={() => updateQuiz(quizIndex, 'correct_answer', optionIndex)}
+                              className="w-full sm:w-auto"
                             >
                               Correta
                             </Button>
@@ -535,12 +568,12 @@ export const CourseEdit: React.FC = () => {
             </div>
 
             {/* Actions */}
-            <div className="flex gap-3">
-              <Button onClick={handleSave} disabled={loading} size="lg">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button onClick={handleSave} disabled={loading} size="lg" className="w-full sm:w-auto">
                 <Save size={18} className="mr-2" />
                 {loading ? 'Salvando...' : 'Salvar Curso'}
               </Button>
-              <Button variant="outline" onClick={() => navigate('/admin/courses')}>
+              <Button variant="outline" onClick={() => navigate('/admin/courses')} className="w-full sm:w-auto">
                 Cancelar
               </Button>
             </div>

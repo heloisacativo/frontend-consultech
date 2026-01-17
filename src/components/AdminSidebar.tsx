@@ -41,10 +41,21 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ collapsed, onToggle 
   };
 
   return (
+    <>
+      {/* Mobile Overlay */}
+      {!collapsed && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={onToggle}
+        />
+      )}
+      
     <aside
       className={cn(
         "fixed left-0 top-0 h-screen bg-sidebar border-r border-sidebar-border flex flex-col transition-all duration-300 z-50",
-        collapsed ? "w-[72px]" : "w-64"
+          collapsed ? "w-[72px]" : "w-64",
+          "transform lg:translate-x-0",
+          collapsed ? "-translate-x-full lg:translate-x-0" : "translate-x-0"
       )}
     >
       {/* Header */}
@@ -115,10 +126,11 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ collapsed, onToggle 
         variant="ghost"
         size="icon"
         onClick={onToggle}
-        className="absolute -right-3 top-20 w-6 h-6 rounded-full bg-background border border-border shadow-soft hover:shadow-medium"
+        className="absolute -right-3 top-20 w-6 h-6 rounded-full bg-background border border-border shadow-soft hover:shadow-medium hidden lg:flex"
       >
         {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
       </Button>
     </aside>
+    </>
   );
 };

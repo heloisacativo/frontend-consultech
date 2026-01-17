@@ -333,30 +333,32 @@ export const CourseView: React.FC = () => {
 
       <main className={cn(
         "transition-all duration-300 min-h-screen flex-1",
-        sidebarCollapsed ? "ml-[72px]" : "ml-64"
+        "lg:ml-64",
+        sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-64",
+        "w-full"
       )}>
-        <div className="p-6 lg:p-8">
+        <div className="p-4 sm:p-6 lg:p-8">
           {/* Header */}
-          <div className="flex items-center gap-4 mb-6">
-            <Button variant="ghost" size="icon" onClick={() => navigate('/courses')}>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <Button variant="ghost" size="icon" onClick={() => navigate('/courses')} className="flex-shrink-0">
               <ArrowLeft size={20} />
             </Button>
-            <div>
-              <h1 className="text-2xl font-bold text-foreground">
+            <div className="flex-1 min-w-0">
+              <h1 className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground break-words">
                 {course?.code} - {course?.title}
               </h1>
-              <p className="text-muted-foreground">{course?.description}</p>
+              <p className="text-sm sm:text-base text-muted-foreground break-words">{course?.description}</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
             {/* Video Player */}
             <div className="lg:col-span-2">
               {showQuiz ? (
-                <div className="glass-card p-6">
-                  <div className="flex items-center gap-2 mb-6">
-                    <FileQuestion size={24} className="text-primary" />
-                    <h2 className="text-xl font-semibold">Quiz Final</h2>
+                <div className="glass-card p-4 sm:p-6">
+                  <div className="flex items-center gap-2 mb-4 sm:mb-6">
+                    <FileQuestion size={20} className="text-primary sm:w-6 sm:h-6" />
+                    <h2 className="text-lg sm:text-xl font-semibold">Quiz Final</h2>
                   </div>
                   
                   <div className="space-y-6">
@@ -494,9 +496,9 @@ export const CourseView: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="p-6">
-                    <h2 className="text-xl font-semibold mb-2">{currentVideo.title}</h2>
-                    <p className="text-muted-foreground">{currentVideo.description}</p>
+                  <div className="p-4 sm:p-6">
+                    <h2 className="text-lg sm:text-xl font-semibold mb-2 break-words">{currentVideo.title}</h2>
+                    <p className="text-sm sm:text-base text-muted-foreground break-words">{currentVideo.description}</p>
                   </div>
                 </div>
               ) : currentVideo && !isCurrentVideoUnlocked ? (
@@ -540,9 +542,9 @@ export const CourseView: React.FC = () => {
             </div>
 
             {/* Sidebar - Video List */}
-            <div className="glass-card p-4">
-              <h3 className="font-semibold mb-4">Aulas do Curso</h3>
-              <div className="space-y-2">
+            <div className="glass-card p-3 sm:p-4">
+              <h3 className="text-sm sm:text-base font-semibold mb-3 sm:mb-4">Aulas do Curso</h3>
+              <div className="space-y-2 max-h-[60vh] lg:max-h-none overflow-y-auto">
                 {videos.map((video, index) => {
                   const isWatched = watchedVideos.has(video.id);
                   const isCurrent = index === currentVideoIndex;

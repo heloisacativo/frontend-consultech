@@ -13,6 +13,10 @@ import {
   UserX,
   Plus,
   UserPlus,
+  Edit,
+  Trash2,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import { AdminSidebar } from '@/components/AdminSidebar';
 import { Button } from '@/components/ui/button';
@@ -47,9 +51,23 @@ interface Student {
   id: number;
   name: string;
   email: string;
+  cpf?: string;
   company?: string;
   role: string;
   created_at: string;
+}
+
+interface Enrollment {
+  id: number;
+  user_id: number;
+  course_id: number;
+  status: string;
+  progress: number;
+  course?: {
+    id: number;
+    code: string;
+    title: string;
+  };
 }
 
 export const AdminStudents: React.FC = () => {
@@ -58,13 +76,18 @@ export const AdminStudents: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [students, setStudents] = useState<Student[]>([]);
   const [courses, setCourses] = useState<any[]>([]);
+  const [studentEnrollments, setStudentEnrollments] = useState<Record<number, Enrollment[]>>({});
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
+    cpf: '',
     company: '',
     phone: '',
     position: '',
@@ -75,6 +98,14 @@ export const AdminStudents: React.FC = () => {
     loadStudents();
     loadCourses();
   }, []);
+
+  useEffect(() => {
+    // Carregar enrollments de todos os alunos quando a lista de alunos mudar
+    if (students.length > 0 && courses.length > 0) {
+      loadAllStudentEnrollments();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [students.length, courses.length]);
 
   const loadStudents = async () => {
     try {
@@ -105,6 +136,40 @@ export const AdminStudents: React.FC = () => {
     }
   };
 
+  const loadAllStudentEnrollments = async () => {
+    const enrollmentsMap: Record<number, Enrollment[]> = {};
+    
+    // Carregar enrollments de todos os alunos em paralelo
+    const promises = students.map(async (student) => {
+      try {
+        const enrollments = await api.getEnrollments({ userId: student.id });
+        enrollmentsMap[student.id] = Array.isArray(enrollments) ? enrollments : [];
+      } catch (error) {
+        console.error(`Erro ao carregar enrollments do aluno ${student.id}:`, error);
+        enrollmentsMap[student.id] = [];
+      }
+    });
+
+    await Promise.all(promises);
+    setStudentEnrollments(enrollmentsMap);
+  };
+
+  const loadStudentEnrollments = async (studentId: number) => {
+    try {
+      const enrollments = await api.getEnrollments({ userId: studentId });
+      setStudentEnrollments(prev => ({
+        ...prev,
+        [studentId]: Array.isArray(enrollments) ? enrollments : []
+      }));
+    } catch (error) {
+      console.error(`Erro ao carregar enrollments do aluno ${studentId}:`, error);
+      setStudentEnrollments(prev => ({
+        ...prev,
+        [studentId]: []
+      }));
+    }
+  };
+
   const filteredStudents = students.filter(student => {
     const matchesSearch = 
       student.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -115,10 +180,21 @@ export const AdminStudents: React.FC = () => {
   });
 
   const handleCreate = async () => {
-    if (!formData.name || !formData.email || !formData.password) {
+    if (!formData.name || !formData.email || !formData.password || !formData.cpf) {
       toast({
         title: 'Erro',
         description: 'Preencha todos os campos obrigatórios',
+        variant: 'destructive',
+      });
+      return;
+    }
+    
+    // Validar CPF (deve ter 11 dígitos)
+    const cpfNumbers = formData.cpf.replace(/\D/g, '');
+    if (cpfNumbers.length !== 11) {
+      toast({
+        title: 'Erro',
+        description: 'CPF deve conter 11 dígitos',
         variant: 'destructive',
       });
       return;
@@ -134,7 +210,7 @@ export const AdminStudents: React.FC = () => {
         description: 'Aluno cadastrado com sucesso',
       });
       setIsCreateDialogOpen(false);
-      setFormData({ name: '', email: '', password: '', company: '', phone: '', position: '' });
+      setFormData({ name: '', email: '', password: '', cpf: '', company: '', phone: '', position: '' });
       loadStudents();
     } catch (error: any) {
       toast({
@@ -155,6 +231,21 @@ export const AdminStudents: React.FC = () => {
       return;
     }
 
+    // Verificar se o curso já foi atribuído
+    const existingEnrollments = studentEnrollments[selectedStudent.id] || [];
+    const alreadyEnrolled = existingEnrollments.some(
+      e => e.course_id === Number(selectedCourse)
+    );
+
+    if (alreadyEnrolled) {
+      toast({
+        title: 'Aviso',
+        description: 'Este curso já foi atribuído a este aluno',
+        variant: 'destructive',
+      });
+      return;
+    }
+
     try {
       await api.createEnrollment({
         user_id: selectedStudent.id,
@@ -167,6 +258,10 @@ export const AdminStudents: React.FC = () => {
       setIsAssignDialogOpen(false);
       setSelectedStudent(null);
       setSelectedCourse('');
+      // Recarregar enrollments do aluno
+      if (selectedStudent) {
+        await loadStudentEnrollments(selectedStudent.id);
+      }
     } catch (error: any) {
       toast({
         title: 'Erro',
@@ -181,14 +276,103 @@ export const AdminStudents: React.FC = () => {
     console.log('Ver perfil:', studentId);
   };
 
+  const handleEdit = (student: Student) => {
+    setEditingStudent(student);
+    setFormData({
+      name: student.name,
+      email: student.email,
+      password: '', // Não preencher senha por segurança
+      cpf: student.cpf || '',
+      company: student.company || '',
+      phone: (student as any).phone || '',
+      position: (student as any).position || '',
+    });
+    setIsEditDialogOpen(true);
+  };
+
+  const handleUpdate = async () => {
+    if (!editingStudent) return;
+
+    if (!formData.name || !formData.email) {
+      toast({
+        title: 'Erro',
+        description: 'Preencha todos os campos obrigatórios',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    // Validar CPF se fornecido
+    if (formData.cpf) {
+      const cpfNumbers = formData.cpf.replace(/\D/g, '');
+      if (cpfNumbers.length !== 11) {
+        toast({
+          title: 'Erro',
+          description: 'CPF deve conter 11 dígitos',
+          variant: 'destructive',
+        });
+        return;
+      }
+    }
+
+    try {
+      // Preparar dados para atualização (sem senha se não foi alterada)
+      const updateData: any = {
+        name: formData.name,
+        email: formData.email,
+        cpf: formData.cpf,
+        company: formData.company,
+        phone: formData.phone,
+        position: formData.position,
+      };
+
+      // Só incluir senha se foi preenchida
+      if (formData.password) {
+        updateData.password = formData.password;
+      }
+
+      await api.updateUser(editingStudent.id, updateData);
+      toast({
+        title: 'Sucesso',
+        description: 'Aluno atualizado com sucesso',
+      });
+      setIsEditDialogOpen(false);
+      setEditingStudent(null);
+      setFormData({ name: '', email: '', password: '', cpf: '', company: '', phone: '', position: '' });
+      loadStudents();
+    } catch (error: any) {
+      toast({
+        title: 'Erro',
+        description: error.message || error.detail || 'Não foi possível atualizar o aluno',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedStudent) return;
+
+    try {
+      await api.deleteUser(selectedStudent.id);
+      toast({
+        title: 'Sucesso',
+        description: 'Aluno excluído com sucesso',
+      });
+      setIsDeleteDialogOpen(false);
+      setSelectedStudent(null);
+      loadStudents();
+    } catch (error: any) {
+      toast({
+        title: 'Erro',
+        description: error.message || error.detail || 'Não foi possível excluir o aluno',
+        variant: 'destructive',
+      });
+    }
+  };
+
   const handleSendEmail = (student: Student) => {
     // TODO: Implementar envio de email
     console.log('Enviar email para:', student.email);
-  };
-
-  const handleToggleStatus = (student: Student) => {
-    // TODO: Implementar alteração de status
-    console.log('Alterar status:', student.id, student.status === 'active' ? 'inactive' : 'active');
   };
 
   return (
@@ -247,6 +431,9 @@ export const AdminStudents: React.FC = () => {
                     <th className="text-left py-4 px-6 text-sm font-medium text-muted-foreground">
                       Empresa
                     </th>
+                    <th className="text-left py-4 px-6 text-sm font-medium text-muted-foreground">
+                      Cursos Atribuídos
+                    </th>
                     <th className="text-right py-4 px-6 text-sm font-medium text-muted-foreground">
                       Ações
                     </th>
@@ -278,11 +465,52 @@ export const AdminStudents: React.FC = () => {
                             <div>
                               <p className="font-medium text-foreground">{student.name}</p>
                               <p className="text-sm text-muted-foreground">{student.email}</p>
+                              {student.cpf && (
+                                <p className="text-xs text-muted-foreground">CPF: {student.cpf}</p>
+                              )}
                             </div>
                           </div>
                         </td>
                         <td className="py-4 px-6">
                           <span className="text-sm text-foreground">{student.company || '-'}</span>
+                        </td>
+                        <td className="py-4 px-6">
+                          <div className="flex flex-wrap gap-2">
+                            {(() => {
+                              const enrollments = studentEnrollments[student.id] || [];
+                              if (enrollments.length === 0) {
+                                return (
+                                  <span className="text-xs text-muted-foreground">
+                                    Nenhum curso atribuído
+                                  </span>
+                                );
+                              }
+                              return enrollments.slice(0, 3).map((enrollment) => {
+                                const course = courses.find(c => c.id === enrollment.course_id);
+                                if (!course) return null;
+                                return (
+                                  <span
+                                    key={enrollment.id}
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-primary/10 text-primary border border-primary/20"
+                                  >
+                                    <BookOpen size={12} />
+                                    {course.code}
+                                  </span>
+                                );
+                              });
+                            })()}
+                            {(() => {
+                              const enrollments = studentEnrollments[student.id] || [];
+                              if (enrollments.length > 3) {
+                                return (
+                                  <span className="text-xs text-muted-foreground">
+                                    +{enrollments.length - 3} mais
+                                  </span>
+                                );
+                              }
+                              return null;
+                            })()}
+                          </div>
                         </td>
                         <td className="py-4 px-6">
                           <div className="flex items-center justify-end gap-1">
@@ -293,8 +521,14 @@ export const AdminStudents: React.FC = () => {
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => {
+                                <DropdownMenuItem onClick={() => handleEdit(student)}>
+                                  <Edit size={14} className="mr-2" />
+                                  Editar
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={async () => {
                                   setSelectedStudent(student);
+                                  // Carregar enrollments do aluno antes de abrir o diálogo
+                                  await loadStudentEnrollments(student.id);
                                   setIsAssignDialogOpen(true);
                                 }}>
                                   <UserPlus size={14} className="mr-2" />
@@ -303,6 +537,16 @@ export const AdminStudents: React.FC = () => {
                                 <DropdownMenuItem onClick={() => handleSendEmail(student)}>
                                   <MailIcon size={14} className="mr-2" />
                                   Enviar E-mail
+                                </DropdownMenuItem>
+                                <DropdownMenuItem 
+                                  onClick={() => {
+                                    setSelectedStudent(student);
+                                    setIsDeleteDialogOpen(true);
+                                  }}
+                                  className="text-destructive focus:text-destructive"
+                                >
+                                  <Trash2 size={14} className="mr-2" />
+                                  Excluir
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -357,6 +601,27 @@ export const AdminStudents: React.FC = () => {
                 placeholder="Senha do aluno"
               />
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="cpf">CPF *</Label>
+                <Input
+                  id="cpf"
+                  value={formData.cpf}
+                  onChange={(e) => {
+                    // Formatar CPF automaticamente (apenas números)
+                    const value = e.target.value.replace(/\D/g, '');
+                    let formattedValue = value;
+                    if (value.length <= 11) {
+                      formattedValue = value.replace(/(\d{3})(\d)/, '$1.$2')
+                                           .replace(/(\d{3})(\d)/, '$1.$2')
+                                           .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                    }
+                    setFormData({ ...formData, cpf: formattedValue });
+                  }}
+                  placeholder="000.000.000-00"
+                  maxLength={14}
+              />
+            </div>
             <div className="space-y-2">
               <Label htmlFor="company">Empresa</Label>
               <Input
@@ -366,7 +631,8 @@ export const AdminStudents: React.FC = () => {
                 placeholder="Nome da empresa"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="phone">Telefone</Label>
                 <Input
@@ -398,30 +664,222 @@ export const AdminStudents: React.FC = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Assign Course Dialog */}
-      <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
+      {/* Edit Student Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Atribuir Curso</DialogTitle>
+            <DialogTitle>Editar Aluno</DialogTitle>
             <DialogDescription>
-              Selecione o curso que deseja atribuir ao aluno {selectedStudent?.name}.
+              Atualize as informações do aluno.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="course">Curso *</Label>
+              <Label htmlFor="edit-name">Nome Completo *</Label>
+              <Input
+                id="edit-name"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="Nome do aluno"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-email">E-mail *</Label>
+              <Input
+                id="edit-email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                placeholder="email@exemplo.com"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-password">Nova Senha (deixe em branco para manter a atual)</Label>
+              <Input
+                id="edit-password"
+                type="password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                placeholder="Deixe em branco para manter a senha atual"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-cpf">CPF</Label>
+                <Input
+                  id="edit-cpf"
+                  value={formData.cpf}
+                  onChange={(e) => {
+                    // Formatar CPF automaticamente (apenas números)
+                    const value = e.target.value.replace(/\D/g, '');
+                    let formattedValue = value;
+                    if (value.length <= 11) {
+                      formattedValue = value.replace(/(\d{3})(\d)/, '$1.$2')
+                                           .replace(/(\d{3})(\d)/, '$1.$2')
+                                           .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                    }
+                    setFormData({ ...formData, cpf: formattedValue });
+                  }}
+                  placeholder="000.000.000-00"
+                  maxLength={14}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-company">Empresa</Label>
+                <Input
+                  id="edit-company"
+                  value={formData.company}
+                  onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                  placeholder="Nome da empresa"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-phone">Telefone</Label>
+                <Input
+                  id="edit-phone"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  placeholder="(00) 00000-0000"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-position">Cargo</Label>
+                <Input
+                  id="edit-position"
+                  value={formData.position}
+                  onChange={(e) => setFormData({ ...formData, position: e.target.value })}
+                  placeholder="Cargo"
+                />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => {
+              setIsEditDialogOpen(false);
+              setEditingStudent(null);
+              setFormData({ name: '', email: '', password: '', cpf: '', company: '', phone: '', position: '' });
+            }}>
+              Cancelar
+            </Button>
+            <Button onClick={handleUpdate}>
+              Salvar Alterações
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Student Dialog */}
+      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Excluir Aluno</DialogTitle>
+            <DialogDescription>
+              Tem certeza que deseja excluir o aluno <strong>{selectedStudent?.name}</strong>? Esta ação não pode ser desfeita.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => {
+              setIsDeleteDialogOpen(false);
+              setSelectedStudent(null);
+            }}>
+              Cancelar
+            </Button>
+            <Button variant="destructive" onClick={handleDelete}>
+              Excluir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Assign Course Dialog */}
+      <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Atribuir Curso</DialogTitle>
+            <DialogDescription>
+              Selecione o curso que deseja atribuir ao aluno <strong>{selectedStudent?.name}</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            {/* Cursos já atribuídos */}
+            {(() => {
+              const enrollments = selectedStudent ? (studentEnrollments[selectedStudent.id] || []) : [];
+              if (enrollments.length > 0) {
+                return (
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold">Cursos já atribuídos ({enrollments.length})</Label>
+                    <div className="grid grid-cols-1 gap-2 p-3 bg-muted/50 rounded-lg border border-border">
+                      {enrollments.map((enrollment) => {
+                        const course = courses.find(c => c.id === enrollment.course_id);
+                        if (!course) return null;
+                        return (
+                          <div
+                            key={enrollment.id}
+                            className="flex items-center justify-between p-2 bg-background rounded border border-border"
+                          >
+                            <div className="flex items-center gap-2">
+                              <CheckCircle2 size={16} className="text-green-500" />
+                              <span className="text-sm font-medium">{course.code} - {course.title}</span>
+                            </div>
+                            <span className="text-xs text-muted-foreground capitalize">
+                              {enrollment.status === 'completed' ? 'Concluído' : 
+                               enrollment.status === 'in_progress' || enrollment.status === 'in-progress' ? 'Em andamento' :
+                               enrollment.status === 'quiz-pending' ? 'Aguardando quiz' : 'Não iniciado'}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              }
+              return null;
+            })()}
+
+            {/* Seleção de novo curso */}
+            <div className="space-y-2">
+              <Label htmlFor="course">Selecionar Novo Curso *</Label>
               <Select value={selectedCourse} onValueChange={setSelectedCourse}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione um curso" />
+                  <SelectValue placeholder="Selecione um curso para atribuir" />
                 </SelectTrigger>
                 <SelectContent>
-                  {Array.isArray(courses) && courses.map((course) => (
-                    <SelectItem key={course.id} value={course.id.toString()}>
-                      {course.code} - {course.title}
-                    </SelectItem>
-                  ))}
+                  {Array.isArray(courses) && courses.map((course) => {
+                    const enrollments = selectedStudent ? (studentEnrollments[selectedStudent.id] || []) : [];
+                    const isAlreadyEnrolled = enrollments.some(e => e.course_id === course.id);
+                    
+                    return (
+                      <SelectItem 
+                        key={course.id} 
+                        value={course.id.toString()}
+                        disabled={isAlreadyEnrolled}
+                        className={isAlreadyEnrolled ? "opacity-50 cursor-not-allowed" : ""}
+                      >
+                        <div className="flex items-center gap-2">
+                          {isAlreadyEnrolled && <CheckCircle2 size={14} className="text-green-500" />}
+                          <span>{course.code} - {course.title}</span>
+                          {isAlreadyEnrolled && <span className="text-xs text-muted-foreground">(já atribuído)</span>}
+                        </div>
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
+              {selectedCourse && (() => {
+                const enrollments = selectedStudent ? (studentEnrollments[selectedStudent.id] || []) : [];
+                const isAlreadyEnrolled = enrollments.some(e => e.course_id === Number(selectedCourse));
+                if (isAlreadyEnrolled) {
+                  return (
+                    <p className="text-xs text-destructive flex items-center gap-1">
+                      <XCircle size={12} />
+                      Este curso já foi atribuído a este aluno
+                    </p>
+                  );
+                }
+                return null;
+              })()}
             </div>
           </div>
           <DialogFooter>
@@ -432,7 +890,13 @@ export const AdminStudents: React.FC = () => {
             }}>
               Cancelar
             </Button>
-            <Button onClick={handleAssignCourse}>
+            <Button 
+              onClick={handleAssignCourse}
+              disabled={!selectedCourse || (() => {
+                const enrollments = selectedStudent ? (studentEnrollments[selectedStudent.id] || []) : [];
+                return enrollments.some(e => e.course_id === Number(selectedCourse));
+              })()}
+            >
               Atribuir Curso
             </Button>
           </DialogFooter>

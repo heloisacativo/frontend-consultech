@@ -20,7 +20,14 @@ def generate_certificate():
     """Gera um novo certificado"""
     try:
         data = request.get_json()
-        result = CertificateController.generate(data['user_id'], data['course_id'])
+        result = CertificateController.generate(
+            data['user_id'], 
+            data['course_id'],
+            issuer_location=data.get('issuer_location'),
+            issuer_name=data.get('issuer_name'),
+            issuer_cpf=data.get('issuer_cpf'),
+            user_location=data.get('user_location')
+        )
         return jsonify(result), 201
     except ValueError as e:
         return jsonify({'error': str(e)}), 400

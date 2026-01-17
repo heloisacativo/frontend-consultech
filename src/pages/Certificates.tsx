@@ -34,8 +34,17 @@ export const Certificates: React.FC = () => {
       }
 
       const certificatesData = await api.getCertificates(Number(userId));
-      setCertificates(Array.isArray(certificatesData) ? certificatesData : []);
+      
+      // Garantir que seja um array e fazer log para debug
+      const certsArray = Array.isArray(certificatesData) ? certificatesData : [];
+      console.log(`[CERTIFICATES FRONTEND] Carregados ${certsArray.length} certificados para usuário ${userId}`);
+      certsArray.forEach((cert, index) => {
+        console.log(`  [${index + 1}] ID: ${cert.id}, Curso: ${cert.course_code || cert.course_id}, Título: ${cert.course_title || 'N/A'}`);
+      });
+      
+      setCertificates(certsArray);
     } catch (error) {
+      console.error('Erro ao carregar certificados:', error);
       toast({
         title: 'Erro',
         description: 'Não foi possível carregar os certificados',

@@ -106,20 +106,22 @@ export const AdminCourses: React.FC = () => {
 
       <main className={cn(
         "transition-all duration-300 min-h-screen flex-1",
-        sidebarCollapsed ? "ml-[72px]" : "ml-64"
+        "lg:ml-64",
+        sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-64",
+        "w-full"
       )}>
-        <div className="p-6 lg:p-8 max-w-7xl">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
           {/* Header */}
-          <header className="flex items-center justify-between mb-8">
+          <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 sm:mb-8">
             <div>
-              <h1 className="text-2xl font-bold text-foreground mb-1">
+              <h1 className="text-xl sm:text-2xl font-bold text-foreground mb-1">
                 Gerenciar Cursos
               </h1>
-              <p className="text-muted-foreground">
+              <p className="text-sm sm:text-base text-muted-foreground">
                 Crie, edite e gerencie os cursos da plataforma.
               </p>
             </div>
-            <Button size="lg" className="gap-2" onClick={() => navigate('/admin/courses/new')}>
+            <Button size="lg" className="gap-2 w-full sm:w-auto" onClick={() => navigate('/admin/courses/new')}>
               <Plus size={18} />
               Novo Curso
             </Button>

@@ -34,7 +34,7 @@ def update_user(user_id):
         user = UserController.update(user_id, data)
         if not user:
             return jsonify({'error': 'Usuário não encontrado'}), 404
-        return jsonify({'success': True}), 200
+        return jsonify(user), 200
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
     except Exception as e:

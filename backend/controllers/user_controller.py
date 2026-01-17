@@ -32,6 +32,7 @@ class UserController:
             name=data['name'],
             email=data['email'],
             password=data['password'],
+            cpf=data.get('cpf'),
             role=data.get('role', 'student'),
             company=data.get('company'),
             phone=data.get('phone'),
@@ -57,6 +58,10 @@ class UserController:
             if existing_user and existing_user.id != user_id:
                 raise ValueError("Email já cadastrado")
             user.email = data['email']
+        if 'password' in data and data['password']:
+            user.password = data['password']
+        if 'cpf' in data:
+            user.cpf = data['cpf']
         if 'company' in data:
             user.company = data['company']
         if 'phone' in data:

@@ -8,6 +8,7 @@ class User(db.Model):
     name = db.Column(db.String(255), nullable=False)
     email = db.Column(db.String(255), unique=True, nullable=False)
     password = db.Column(db.String(255), nullable=False)
+    cpf = db.Column(db.String(14), nullable=True)
     role = db.Column(db.String(50), default='student', nullable=False)
     company = db.Column(db.String(255), nullable=True)
     phone = db.Column(db.String(50), nullable=True)
@@ -25,6 +26,7 @@ class User(db.Model):
             'name': self.name,
             'email': self.email,
             'role': self.role,
+            'cpf': getattr(self, 'cpf', None),
             'company': self.company,
             'phone': self.phone,
             'position': self.position,

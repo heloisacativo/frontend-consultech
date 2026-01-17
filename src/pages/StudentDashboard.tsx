@@ -156,15 +156,17 @@ export const StudentDashboard: React.FC = () => {
 
       <main className={cn(
         "transition-all duration-300 min-h-screen flex-1",
-        sidebarCollapsed ? "ml-[72px]" : "ml-64"
+        "lg:ml-64",
+        sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-64",
+        "w-full"
       )}>
-        <div className="p-6 lg:p-8 max-w-7xl">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
           {/* Header */}
-          <header className="mb-8">
-            <h1 className="text-2xl font-bold text-foreground mb-1">
+          <header className="mb-6 sm:mb-8">
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground mb-1">
               Olá! 👋
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-sm sm:text-base text-muted-foreground">
               Continue de onde parou e avance no seu aprendizado.
             </p>
           </header>

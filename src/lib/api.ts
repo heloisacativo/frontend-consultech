@@ -28,6 +28,17 @@ export const api = {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   }).then(r => r.json()),
+  deleteUser: async (id: number) => {
+    const response = await fetch(`${API_URL}/users/${id}`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: `Erro ${response.status}: ${response.statusText}` }));
+      throw new Error(error.error || error.message || 'Erro ao excluir usuário');
+    }
+    return response.json();
+  },
 
   // Auth
   login: (email: string, password: string) => fetch(`${API_URL}/auth/login`, {
@@ -135,9 +146,23 @@ export const api = {
   }).then(r => r.json()),
 
   // Certificates
-  getCertificates: (userId?: number) => {
-    const query = userId ? `?userId=${userId}` : '';
-    return fetch(`${API_URL}/certificates${query}`).then(r => r.json());
+  getCertificates: async (userId?: number) => {
+    try {
+      const query = userId ? `?userId=${userId}` : '';
+      const response = await fetch(`${API_URL}/certificates${query}`);
+      
+      if (!response.ok) {
+        console.error(`Erro ao buscar certificados: ${response.status}`);
+        return [];
+      }
+      
+      const data = await response.json();
+      // Garantir que sempre retorne um array
+      return Array.isArray(data) ? data : [];
+    } catch (error) {
+      console.error('Erro ao buscar certificados:', error);
+      return [];
+    }
   },
   generateCertificate: (data: any) => fetch(`${API_URL}/certificates`, {
     method: 'POST',
