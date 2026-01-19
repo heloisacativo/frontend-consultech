@@ -1,9 +1,10 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 from config import Config
 from database import init_db
 from views import register_blueprints
 from pathlib import Path
+from controllers.enrollment_controller import EnrollmentController
 
 def create_app():
     """Factory function para criar a aplicação Flask"""
@@ -23,6 +24,20 @@ def create_app():
     @app.route('/api/health', methods=['GET'])
     def health_check():
         return jsonify({'status': 'ok', 'message': 'API está funcionando'}), 200
+
+    @app.route('/api/my-courses', methods=['GET'])
+    def my_courses():
+        user_id = request.args.get('user_id', type=int)
+        courses = EnrollmentController.get_my_courses(user_id=user_id)
+        return jsonify(courses), 200
+    
+    @app.route('/api/enrollments/<int:enrollment_id>', methods=['DELETE'])
+    def delete_enrollment(enrollment_id):
+        try:
+            result = EnrollmentController.delete(enrollment_id)
+            return jsonify(result), 200
+        except Exception as e:
+            return jsonify({'error': str(e)}), 400
     
     # Handler de erros
     @app.errorhandler(404)
