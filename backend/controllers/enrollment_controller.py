@@ -1,6 +1,7 @@
 from models import Enrollment, User, Course, VideoProgress, QuizAttempt, Quiz
 from database import db
 from datetime import datetime
+from flask_jwt_extended import get_jwt_identity
 
 class EnrollmentController:
     @staticmethod
@@ -43,7 +44,8 @@ class EnrollmentController:
         
         enrollment = Enrollment(
             user_id=user_id,
-            course_id=course_id
+            course_id=course_id,
+            status='not_started' 
         )
         
         db.session.add(enrollment)
@@ -132,3 +134,30 @@ class EnrollmentController:
         db.session.commit()
         
         return {'is_correct': is_correct}
+    
+    @staticmethod
+    def get_my_courses(user_id=None):
+        """Retorna os cursos do usuário informado com status e progresso"""
+        if not user_id:
+            return []
+        enrollments = Enrollment.query.filter_by(user_id=user_id).all()
+        result = []
+        for enrollment in enrollments:
+            course = Course.query.get(enrollment.course_id)
+            if course:
+                course_dict = course.to_dict()
+                course_dict['enrollment_status'] = enrollment.status
+                course_dict['progress'] = enrollment.progress
+                course_dict['enrollment_id'] = enrollment.id
+                result.append(course_dict)
+        return result
+    
+    @staticmethod
+    def delete(enrollment_id):
+        """Remove uma matrícula (curso atribuído)"""
+        enrollment = Enrollment.query.get(enrollment_id)
+        if not enrollment:
+            raise ValueError("Matrícula não encontrada")
+        db.session.delete(enrollment)
+        db.session.commit()
+        return {"message": "Matrícula removida com sucesso"}
