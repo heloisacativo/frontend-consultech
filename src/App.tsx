@@ -11,7 +11,7 @@ import Certificates from "./pages/Certificates";
 import Profile from "./pages/Profile";
 import CourseView from "./pages/CourseView";
 import AdminCourses from "./pages/admin/AdminCourses";
-import AdminStudents from "./pages/admin/AdminStudents";
+import { AdminStudents } from '@/pages/admin/AdminStudents';
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminSettings from "./pages/admin/AdminSettings";
 import CourseEdit from "./pages/admin/CourseEdit";

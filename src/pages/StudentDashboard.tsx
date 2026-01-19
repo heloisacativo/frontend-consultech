@@ -52,40 +52,28 @@ export const StudentDashboard: React.FC = () => {
 
   const loadDashboardData = async () => {
     try {
-      const userId = localStorage.getItem('userId');
-      if (!userId) {
-        navigate('/');
-        return;
-      }
+      const userId = Number(localStorage.getItem('userId'));
+      const myCourses = await api.getMyCourses(userId);
 
-      const enrollmentsData = await api.getEnrollments({ userId: Number(userId) });
-      const coursesData = await api.getCourses();
-      
-      // Filtrar apenas cursos atribuídos ao usuário
-      const enrolledCourseIds = enrollmentsData.map((e: any) => e.course_id);
-      const enrolledCourses = coursesData.filter((c: any) => enrolledCourseIds.includes(c.id));
-      
-      // Adicionar informações de progresso
-      const coursesWithProgress: CourseWithProgress[] = enrolledCourses.map((course: any) => {
-        const enrollment = enrollmentsData.find((e: any) => e.course_id === course.id);
-        return {
-          id: course.id,
-          code: course.code,
-          title: course.title,
-          progress: enrollment?.progress || 0,
-          status: enrollment?.status === 'completed' ? 'completed' : 
-                  enrollment?.status === 'in-progress' ? 'in-progress' : 'not-started',
-          enrollment_id: enrollment?.id,
-          image_url: course.image_url,
-        };
-      });
+      console.log('myCourses da API:', myCourses);
 
+      const coursesWithProgress: CourseWithProgress[] = myCourses.map((course: any) => ({
+        id: course.id,
+        code: course.code,
+        title: course.title,
+        progress: course.progress || 0,
+        status: course.enrollment_status === 'completed' ? 'completed' :
+               course.enrollment_status === 'in_progress' ? 'in-progress' :
+               course.enrollment_status === 'not-started' ? 'not-started' :
+               'not-started',
+        enrollment_id: course.enrollment_id,
+        image_url: course.image_url,
+      }));
       setCourses(coursesWithProgress);
 
       // Encontrar curso em andamento mais recente
       const inProgressCourses = coursesWithProgress.filter(c => c.status === 'in-progress');
       if (inProgressCourses.length > 0) {
-        // Ordenar por progresso (maior primeiro) ou por data de atualização
         const sorted = inProgressCourses.sort((a, b) => b.progress - a.progress);
         setCurrentCourse(sorted[0]);
       } else {
@@ -167,7 +155,11 @@ export const StudentDashboard: React.FC = () => {
               Olá! 👋
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground">
-              Continue de onde parou e avance no seu aprendizado.
+              {courses.length === 0
+                ? "Você ainda não está matriculado em nenhum curso. Comece agora!"
+                : courses.some(c => c.status === 'in-progress')
+                  ? "Continue de onde parou e avance no seu aprendizado."
+                  : "Comece um curso para iniciar seu aprendizado."}
             </p>
           </header>
 
@@ -204,7 +196,7 @@ export const StudentDashboard: React.FC = () => {
               
               <div className="relative z-10">
                 <span className="inline-block px-3 py-1 rounded-full bg-accent text-accent-foreground text-xs font-medium mb-4">
-                  Continuar Estudando
+                  {currentCourse ? "Continuar Estudando" : "Comece um Curso"}
                 </span>
                 
                 {currentCourse ? (

@@ -99,12 +99,13 @@ export const Courses: React.FC = () => {
 
   const handleStartCourse = async (enrollmentId: number, courseId: number) => {
     try {
-      await api.startEnrollment(enrollmentId);
+      await api.updateProgress(enrollmentId, { status: 'in_progress' });
       toast({
         title: 'Sucesso',
         description: 'Curso iniciado! Você pode começar a assistir os vídeos.',
       });
-      loadCourses(); // Recarregar para atualizar o status
+      loadCourses(); 
+      navigate(`/courses/${courseId}`);
     } catch (error: any) {
       toast({
         title: 'Erro',

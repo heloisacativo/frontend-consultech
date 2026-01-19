@@ -250,6 +250,7 @@ export const AdminStudents: React.FC = () => {
       await api.createEnrollment({
         user_id: selectedStudent.id,
         course_id: Number(selectedCourse),
+        status: 'not-started', 
       });
       toast({
         title: 'Sucesso',
@@ -525,14 +526,25 @@ export const AdminStudents: React.FC = () => {
                                   <Edit size={14} className="mr-2" />
                                   Editar
                                 </DropdownMenuItem>
-                                <DropdownMenuItem onClick={async () => {
-                                  setSelectedStudent(student);
-                                  // Carregar enrollments do aluno antes de abrir o diálogo
-                                  await loadStudentEnrollments(student.id);
-                                  setIsAssignDialogOpen(true);
-                                }}>
+                                <DropdownMenuItem
+                                  onClick={async () => {
+                                    setSelectedStudent(student);
+                                    await loadStudentEnrollments(student.id);
+                                    setIsAssignDialogOpen(true);
+                                  }}
+                                >
                                   <UserPlus size={14} className="mr-2" />
                                   Atribuir Curso
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={async () => {
+                                    setSelectedStudent(student);
+                                    await loadStudentEnrollments(student.id);
+                                    setIsAssignDialogOpen(true);
+                                  }}
+                                >
+                                  <Edit size={14} className="mr-2" />
+                                  Editar Atribuições
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleSendEmail(student)}>
                                   <MailIcon size={14} className="mr-2" />
@@ -823,11 +835,37 @@ export const AdminStudents: React.FC = () => {
                               <CheckCircle2 size={16} className="text-green-500" />
                               <span className="text-sm font-medium">{course.code} - {course.title}</span>
                             </div>
-                            <span className="text-xs text-muted-foreground capitalize">
-                              {enrollment.status === 'completed' ? 'Concluído' : 
-                               enrollment.status === 'in_progress' || enrollment.status === 'in-progress' ? 'Em andamento' :
-                               enrollment.status === 'quiz-pending' ? 'Aguardando quiz' : 'Não iniciado'}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs text-muted-foreground capitalize">
+                                {enrollment.status === 'completed' ? 'Concluído' : 
+                                  enrollment.status === 'in_progress' || enrollment.status === 'in-progress' ? 'Em andamento' :
+                                  enrollment.status === 'quiz-pending' ? 'Aguardando quiz' : 'Não iniciado'}
+                              </span>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="text-destructive"
+                                title="Remover atribuição"
+                                onClick={async () => {
+                                  try {
+                                    await api.deleteEnrollment(enrollment.id);
+                                    toast({
+                                      title: 'Sucesso',
+                                      description: 'Curso removido do aluno',
+                                    });
+                                    await loadStudentEnrollments(selectedStudent.id);
+                                  } catch (error: any) {
+                                    toast({
+                                      title: 'Erro',
+                                      description: error.message || 'Não foi possível remover o curso',
+                                      variant: 'destructive',
+                                    });
+                                  }
+                                }}
+                              >
+                                <Trash2 size={16} />
+                              </Button>
+                            </div>
                           </div>
                         );
                       })}
@@ -852,51 +890,27 @@ export const AdminStudents: React.FC = () => {
                     
                     return (
                       <SelectItem 
-                        key={course.id} 
-                        value={course.id.toString()}
+                        key={course.id}
+                        value={String(course.id)}
                         disabled={isAlreadyEnrolled}
-                        className={isAlreadyEnrolled ? "opacity-50 cursor-not-allowed" : ""}
+                        className={cn(
+                          "capitalize",
+                          isAlreadyEnrolled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+                        )}
                       >
-                        <div className="flex items-center gap-2">
-                          {isAlreadyEnrolled && <CheckCircle2 size={14} className="text-green-500" />}
-                          <span>{course.code} - {course.title}</span>
-                          {isAlreadyEnrolled && <span className="text-xs text-muted-foreground">(já atribuído)</span>}
-                        </div>
+                        {course.code} - {course.title}
                       </SelectItem>
                     );
                   })}
                 </SelectContent>
               </Select>
-              {selectedCourse && (() => {
-                const enrollments = selectedStudent ? (studentEnrollments[selectedStudent.id] || []) : [];
-                const isAlreadyEnrolled = enrollments.some(e => e.course_id === Number(selectedCourse));
-                if (isAlreadyEnrolled) {
-                  return (
-                    <p className="text-xs text-destructive flex items-center gap-1">
-                      <XCircle size={12} />
-                      Este curso já foi atribuído a este aluno
-                    </p>
-                  );
-                }
-                return null;
-              })()}
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => {
-              setIsAssignDialogOpen(false);
-              setSelectedStudent(null);
-              setSelectedCourse('');
-            }}>
+            <Button variant="outline" onClick={() => setIsAssignDialogOpen(false)}>
               Cancelar
             </Button>
-            <Button 
-              onClick={handleAssignCourse}
-              disabled={!selectedCourse || (() => {
-                const enrollments = selectedStudent ? (studentEnrollments[selectedStudent.id] || []) : [];
-                return enrollments.some(e => e.course_id === Number(selectedCourse));
-              })()}
-            >
+            <Button onClick={handleAssignCourse}>
               Atribuir Curso
             </Button>
           </DialogFooter>
@@ -905,5 +919,3 @@ export const AdminStudents: React.FC = () => {
     </div>
   );
 };
-
-export default AdminStudents;
