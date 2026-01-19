@@ -114,11 +114,24 @@ export const api = {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   }).then(r => r.json()),
+  startEnrollment: (data: any) => api.createEnrollment(data),
   updateProgress: (id: number, data: any) => fetch(`${API_URL}/enrollments/${id}/progress`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   }).then(r => r.json()),
+
+  deleteEnrollment: async (enrollmentId: number) => {
+    const response = await fetch(`${API_URL}/enrollments/${enrollmentId}`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: `Erro ${response.status}: ${response.statusText}` }));
+      throw new Error(error.error || error.message || 'Erro ao remover matrícula');
+    }
+    return response.json();
+  },
 
   // Video Progress
   getVideoProgress: async (enrollmentId: number) => {
@@ -194,4 +207,13 @@ export const api = {
   getEnrollmentsTimeline: () => fetch(`${API_URL}/analytics/enrollments/timeline`).then(r => r.json()),
   getCourseCompletion: () => fetch(`${API_URL}/analytics/course-completion`).then(r => r.json()),
   getStudentDetails: (studentId: number) => fetch(`${API_URL}/analytics/students/${studentId}`).then(r => r.json()),
+
+  getMyCourses: async (userId: number) => {
+    const response = await fetch(`${API_URL}/my-courses?user_id=${userId}`);
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: `Erro ${response.status}: ${response.statusText}` }));
+      throw new Error(error.error || error.message || 'Erro ao buscar cursos do usuário');
+    }
+    return response.json();
+  },
 };
