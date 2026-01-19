@@ -10,7 +10,6 @@ import {
   LogOut,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Logo } from './Logo';
 import { Button } from './ui/button';
 
 interface SidebarProps {
@@ -49,18 +48,22 @@ export const DashboardSidebar: React.FC<SidebarProps> = ({ collapsed, onToggle }
     <aside
       className={cn(
         "fixed left-0 top-0 h-screen bg-sidebar border-r border-sidebar-border flex flex-col transition-all duration-300 z-50",
-          collapsed ? "w-[72px]" : "w-64",
+          collapsed ? "w-[72px]" : "w-67",
           "transform lg:translate-x-0",
           collapsed ? "-translate-x-full lg:translate-x-0" : "translate-x-0"
       )}
     >
       {/* Header */}
       <div className={cn(
-        "flex items-center h-16 px-4 border-b border-sidebar-border",
-        collapsed ? "justify-center" : "justify-between"
+        "flex items-center h-20 px-6 border-b border-sidebar-border",
+        collapsed ? "justify-center" : "justify-center"
       )}>
-        {!collapsed && <Logo size="sm" />}
-        {collapsed && <Logo size="sm" showText={false} />}
+        <img
+          src={collapsed ? "/logo/collapsed-icon-azul.png" : "/logo/logo-azul.png"}
+          alt="Logo"
+          className={collapsed ? "w-16 h-16" : "w-60 h-20"}
+          style={{ objectFit: 'contain' }}
+        />
       </div>
 
       {/* Navigation */}
