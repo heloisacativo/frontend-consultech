@@ -165,7 +165,7 @@ export const Certificates: React.FC = () => {
         "transition-all duration-300 min-h-screen flex-1",
         sidebarCollapsed ? "ml-[72px]" : "ml-64"
       )}>
-        <div className="p-6 lg:p-8 max-w-7xl">
+        <div className="px-4 sm:px-8 lg:px-12 pt-5 pb-5 max-w-7xl mx-auto">
           {/* Header */}
           <header className="mb-8">
             <h1 className="text-2xl font-bold text-foreground mb-1">
