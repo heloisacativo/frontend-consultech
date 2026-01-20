@@ -19,6 +19,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AdminSidebar } from '@/components/AdminSidebar';
+import { NavbarMobile } from '@/components/NavbarMobile';
+import { FooterMobile } from '@/components/FooterMobile';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -378,6 +380,7 @@ export const AdminStudents: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background flex w-full">
+      <NavbarMobile onMenuClick={() => setSidebarCollapsed(!sidebarCollapsed)} isAdmin />
       <AdminSidebar 
         collapsed={sidebarCollapsed} 
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} 
@@ -385,35 +388,37 @@ export const AdminStudents: React.FC = () => {
 
       <main className={cn(
         "transition-all duration-300 min-h-screen flex-1",
-        sidebarCollapsed ? "ml-[72px]" : "ml-64"
+        "lg:ml-64",
+        sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-64",
+        "w-full pt-14 lg:pt-0 pb-16 lg:pb-0"
       )}>
-        <div className="p-6 lg:p-8 max-w-7xl">
+        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
           {/* Header */}
-          <header className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-2xl font-bold text-foreground mb-1">
+          <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+            <div className="flex-1 min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold text-foreground mb-1">
                 Gerenciar Alunos
               </h1>
-              <p className="text-muted-foreground">
+              <p className="text-sm sm:text-base text-muted-foreground">
                 Visualize, cadastre e gerencie todos os alunos da plataforma.
               </p>
             </div>
-            <Button size="lg" className="gap-2" onClick={() => setIsCreateDialogOpen(true)}>
+            <Button size="lg" className="gap-2 w-full sm:w-auto" onClick={() => setIsCreateDialogOpen(true)}>
               <Plus size={18} />
               Cadastrar Aluno
             </Button>
           </header>
 
           {/* Filter Bar */}
-          <div className="glass-card p-4 mb-6">
-            <div className="flex flex-col md:flex-row gap-4">
+          <div className="glass-card p-3 sm:p-4 mb-4 sm:mb-6">
+            <div className="flex flex-col md:flex-row gap-3 sm:gap-4">
               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
                 <Input
                   placeholder="Buscar alunos..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 text-sm sm:text-base"
                 />
               </div>
               
@@ -422,30 +427,31 @@ export const AdminStudents: React.FC = () => {
 
           {/* Students Table */}
           <div className="glass-card overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left py-4 px-6 text-sm font-medium text-muted-foreground">
-                      Aluno
-                    </th>
-                    <th className="text-left py-4 px-6 text-sm font-medium text-muted-foreground">
-                      Empresa
-                    </th>
-                    <th className="text-left py-4 px-6 text-sm font-medium text-muted-foreground">
-                      Cursos Atribuídos
-                    </th>
-                    <th className="text-right py-4 px-6 text-sm font-medium text-muted-foreground">
-                      Ações
-                    </th>
-                  </tr>
-                </thead>
+            <div className="overflow-x-auto -mx-4 sm:mx-0">
+              <div className="inline-block min-w-full align-middle">
+                <table className="w-full min-w-[640px]">
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="text-left py-3 px-3 sm:py-4 sm:px-6 text-xs sm:text-sm font-medium text-muted-foreground">
+                        Aluno
+                      </th>
+                      <th className="text-left py-3 px-3 sm:py-4 sm:px-6 text-xs sm:text-sm font-medium text-muted-foreground hidden md:table-cell">
+                        Empresa
+                      </th>
+                      <th className="text-left py-3 px-3 sm:py-4 sm:px-6 text-xs sm:text-sm font-medium text-muted-foreground">
+                        Cursos Atribuídos
+                      </th>
+                      <th className="text-right py-3 px-3 sm:py-4 sm:px-6 text-xs sm:text-sm font-medium text-muted-foreground">
+                        Ações
+                      </th>
+                    </tr>
+                  </thead>
                 <tbody>
                   {filteredStudents.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="py-12 text-center">
-                        <Users className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                        <p className="text-muted-foreground">
+                      <td colSpan={4} className="py-8 sm:py-12 text-center px-4">
+                        <Users className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-4 text-muted-foreground" />
+                        <p className="text-sm sm:text-base text-muted-foreground px-4">
                           {searchQuery 
                             ? 'Nenhum aluno encontrado com os filtros aplicados.' 
                             : 'Nenhum aluno cadastrado.'}
@@ -458,25 +464,28 @@ export const AdminStudents: React.FC = () => {
                         key={student.id} 
                         className="table-row-hover border-b border-border last:border-0"
                       >
-                        <td className="py-4 px-6">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-accent flex items-center justify-center">
-                              <Users size={18} className="text-primary" />
+                        <td className="py-3 px-3 sm:py-4 sm:px-6">
+                          <div className="flex items-center gap-2 sm:gap-3">
+                            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-accent flex items-center justify-center flex-shrink-0">
+                              <Users size={16} className="sm:w-[18px] sm:h-[18px] text-primary" />
                             </div>
-                            <div>
-                              <p className="font-medium text-foreground">{student.name}</p>
-                              <p className="text-sm text-muted-foreground">{student.email}</p>
+                            <div className="min-w-0 flex-1">
+                              <p className="font-medium text-sm sm:text-base text-foreground truncate">{student.name}</p>
+                              <p className="text-xs sm:text-sm text-muted-foreground truncate">{student.email}</p>
                               {student.cpf && (
-                                <p className="text-xs text-muted-foreground">CPF: {student.cpf}</p>
+                                <p className="text-xs text-muted-foreground truncate">CPF: {student.cpf}</p>
+                              )}
+                              {student.company && (
+                                <p className="text-xs text-muted-foreground truncate md:hidden">{student.company}</p>
                               )}
                             </div>
                           </div>
                         </td>
-                        <td className="py-4 px-6">
-                          <span className="text-sm text-foreground">{student.company || '-'}</span>
+                        <td className="py-3 px-3 sm:py-4 sm:px-6 hidden md:table-cell">
+                          <span className="text-xs sm:text-sm text-foreground">{student.company || '-'}</span>
                         </td>
-                        <td className="py-4 px-6">
-                          <div className="flex flex-wrap gap-2">
+                        <td className="py-3 px-3 sm:py-4 sm:px-6">
+                          <div className="flex flex-wrap gap-1.5 sm:gap-2">
                             {(() => {
                               const enrollments = studentEnrollments[student.id] || [];
                               if (enrollments.length === 0) {
@@ -486,26 +495,26 @@ export const AdminStudents: React.FC = () => {
                                   </span>
                                 );
                               }
-                              return enrollments.slice(0, 3).map((enrollment) => {
+                              return enrollments.slice(0, 2).map((enrollment) => {
                                 const course = courses.find(c => c.id === enrollment.course_id);
                                 if (!course) return null;
                                 return (
                                   <span
                                     key={enrollment.id}
-                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-primary/10 text-primary border border-primary/20"
+                                    className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-xs font-medium bg-primary/10 text-primary border border-primary/20"
                                   >
-                                    <BookOpen size={12} />
-                                    {course.code}
+                                    <BookOpen size={10} className="sm:w-3 sm:h-3" />
+                                    <span className="truncate max-w-[80px] sm:max-w-none">{course.code}</span>
                                   </span>
                                 );
                               });
                             })()}
                             {(() => {
                               const enrollments = studentEnrollments[student.id] || [];
-                              if (enrollments.length > 3) {
+                              if (enrollments.length > 2) {
                                 return (
                                   <span className="text-xs text-muted-foreground">
-                                    +{enrollments.length - 3} mais
+                                    +{enrollments.length - 2} mais
                                   </span>
                                 );
                               }
@@ -513,11 +522,11 @@ export const AdminStudents: React.FC = () => {
                             })()}
                           </div>
                         </td>
-                        <td className="py-4 px-6">
+                        <td className="py-3 px-3 sm:py-4 sm:px-6">
                           <div className="flex items-center justify-end gap-1">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <Button variant="ghost" size="icon" className="h-7 w-7 sm:h-8 sm:w-8">
                                   <MoreVertical size={14} />
                                 </Button>
                               </DropdownMenuTrigger>
@@ -569,6 +578,7 @@ export const AdminStudents: React.FC = () => {
                   )}
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
         </div>
@@ -807,7 +817,7 @@ export const AdminStudents: React.FC = () => {
 
       {/* Assign Course Dialog */}
       <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] sm:max-h-[80vh] overflow-y-auto w-[95vw] sm:w-full">
           <DialogHeader>
             <DialogTitle>Atribuir Curso</DialogTitle>
             <DialogDescription>
@@ -916,6 +926,7 @@ export const AdminStudents: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <FooterMobile isAdmin />
     </div>
   );
 };

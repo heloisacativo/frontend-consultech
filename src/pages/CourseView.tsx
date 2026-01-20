@@ -13,6 +13,8 @@ import {
   Award,
 } from 'lucide-react';
 import { DashboardSidebar } from '@/components/DashboardSidebar';
+import { NavbarMobile } from '@/components/NavbarMobile';
+import { FooterMobile } from '@/components/FooterMobile';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
@@ -326,6 +328,7 @@ export const CourseView: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background flex w-full">
+      <NavbarMobile onMenuClick={() => setSidebarCollapsed(!sidebarCollapsed)} />
       <DashboardSidebar 
         collapsed={sidebarCollapsed} 
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} 
@@ -335,7 +338,7 @@ export const CourseView: React.FC = () => {
         "transition-all duration-300 min-h-screen flex-1",
         "lg:ml-64",
         sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-64",
-        "w-full"
+        "w-full pt-14 lg:pt-0 pb-16 lg:pb-0"
       )}>
         <div className="p-4 sm:p-6 lg:p-8">
           {/* Header */}
@@ -624,6 +627,7 @@ export const CourseView: React.FC = () => {
           </div>
         </div>
       </main>
+      <FooterMobile />
     </div>
   );
 };

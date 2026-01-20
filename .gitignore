@@ -38,3 +38,4 @@ public/videos/*
 public/certificates/*
 !public/videos/.gitkeep
 !public/certificates/.gitkeep
+.vercel

@@ -9,6 +9,8 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { DashboardSidebar } from '@/components/DashboardSidebar';
+import { NavbarMobile } from '@/components/NavbarMobile';
+import { FooterMobile } from '@/components/FooterMobile';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { api } from '@/lib/api';
@@ -156,6 +158,7 @@ export const Certificates: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background flex w-full">
+      <NavbarMobile onMenuClick={() => setSidebarCollapsed(!sidebarCollapsed)} />
       <DashboardSidebar 
         collapsed={sidebarCollapsed} 
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} 
@@ -163,7 +166,9 @@ export const Certificates: React.FC = () => {
 
       <main className={cn(
         "transition-all duration-300 min-h-screen flex-1",
-        sidebarCollapsed ? "ml-[72px]" : "ml-64"
+        "lg:ml-64",
+        sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-64",
+        "w-full pt-14 lg:pt-0 pb-16 lg:pb-0"
       )}>
         <div className="px-4 sm:px-8 lg:px-12 pt-5 pb-5 max-w-7xl mx-auto">
           {/* Header */}
@@ -256,6 +261,7 @@ export const Certificates: React.FC = () => {
           )}
         </div>
       </main>
+      <FooterMobile />
     </div>
   );
 };

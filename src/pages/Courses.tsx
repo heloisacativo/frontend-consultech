@@ -13,6 +13,8 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { DashboardSidebar } from '@/components/DashboardSidebar';
+import { NavbarMobile } from '@/components/NavbarMobile';
+import { FooterMobile } from '@/components/FooterMobile';
 import { CourseCard } from '@/components/CourseCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -121,6 +123,7 @@ export const Courses: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background flex w-full">
+      <NavbarMobile onMenuClick={() => setSidebarCollapsed(!sidebarCollapsed)} />
       <DashboardSidebar 
         collapsed={sidebarCollapsed} 
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} 
@@ -130,9 +133,9 @@ export const Courses: React.FC = () => {
         "transition-all duration-300 min-h-screen flex-1",
         "lg:ml-64",
         sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-64",
-        "w-full"
+        "w-full pt-14 lg:pt-0 pb-16 lg:pb-0"
       )}>
-        <div className="px-4 sm:px-8 lg:px-12 pt-5 pb-5 max-w-7xl mx-auto">
+        <div className="px-4 sm:px-6 lg:px-8 xl:px-12 pt-4 sm:pt-5 pb-4 sm:pb-5 max-w-7xl mx-auto">
           {/* Header */}
           <header className="mb-6 sm:mb-8">
             <h1 className="text-xl sm:text-2xl font-bold text-foreground mb-1">
@@ -144,24 +147,24 @@ export const Courses: React.FC = () => {
           </header>
 
           {/* Filters */}
-          <div className="glass-card p-4 mb-6">
-            <div className="flex flex-col md:flex-row gap-4">
+          <div className="glass-card p-3 sm:p-4 mb-4 sm:mb-6">
+            <div className="flex flex-col md:flex-row gap-3 sm:gap-4">
               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
                 <Input
                   placeholder="Buscar cursos..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 text-sm sm:text-base"
                 />
               </div>
               
-              <div className="flex gap-2">
-                <div className="flex rounded-xl border border-border overflow-hidden">
+              <div className="flex gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+                <div className="flex rounded-xl border border-border overflow-hidden min-w-fit">
                   <button
                     onClick={() => setStatusFilter('all')}
                     className={cn(
-                      "px-4 py-2 text-sm font-medium transition-colors",
+                      "px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap",
                       statusFilter === 'all' 
                         ? "bg-primary text-primary-foreground" 
                         : "bg-background text-muted-foreground hover:text-foreground"
@@ -172,7 +175,7 @@ export const Courses: React.FC = () => {
                   <button
                     onClick={() => setStatusFilter('in-progress')}
                     className={cn(
-                      "px-4 py-2 text-sm font-medium transition-colors border-l border-border",
+                      "px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors border-l border-border whitespace-nowrap",
                       statusFilter === 'in-progress' 
                         ? "bg-primary text-primary-foreground" 
                         : "bg-background text-muted-foreground hover:text-foreground"
@@ -183,7 +186,7 @@ export const Courses: React.FC = () => {
                   <button
                     onClick={() => setStatusFilter('completed')}
                     className={cn(
-                      "px-4 py-2 text-sm font-medium transition-colors border-l border-border",
+                      "px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors border-l border-border whitespace-nowrap",
                       statusFilter === 'completed' 
                         ? "bg-primary text-primary-foreground" 
                         : "bg-background text-muted-foreground hover:text-foreground"
@@ -194,7 +197,7 @@ export const Courses: React.FC = () => {
                   <button
                     onClick={() => setStatusFilter('not-started')}
                     className={cn(
-                      "px-4 py-2 text-sm font-medium transition-colors border-l border-border",
+                      "px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-colors border-l border-border whitespace-nowrap",
                       statusFilter === 'not-started' 
                         ? "bg-primary text-primary-foreground" 
                         : "bg-background text-muted-foreground hover:text-foreground"
@@ -326,6 +329,7 @@ export const Courses: React.FC = () => {
           )}
         </div>
       </main>
+      <FooterMobile />
     </div>
   );
 };

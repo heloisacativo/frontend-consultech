@@ -11,6 +11,8 @@ import {
   X,
 } from 'lucide-react';
 import { AdminSidebar } from '@/components/AdminSidebar';
+import { NavbarMobile } from '@/components/NavbarMobile';
+import { FooterMobile } from '@/components/FooterMobile';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -281,6 +283,7 @@ export const CourseEdit: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background flex w-full">
+      <NavbarMobile onMenuClick={() => setSidebarCollapsed(!sidebarCollapsed)} isAdmin />
       <AdminSidebar 
         collapsed={sidebarCollapsed} 
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} 
@@ -290,7 +293,7 @@ export const CourseEdit: React.FC = () => {
         "transition-all duration-300 min-h-screen flex-1",
         "lg:ml-64",
         sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-64",
-        "w-full"
+        "w-full pt-14 lg:pt-0 pb-16 lg:pb-0"
       )}>
         <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
           {/* Header */}
@@ -580,6 +583,7 @@ export const CourseEdit: React.FC = () => {
           </div>
         </div>
       </main>
+      <FooterMobile isAdmin />
     </div>
   );
 };

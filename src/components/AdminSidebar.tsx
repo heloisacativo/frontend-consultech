@@ -10,6 +10,7 @@ import {
   ChevronRight,
   LogOut,
   User,
+  X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from './Logo';
@@ -55,7 +56,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ collapsed, onToggle 
         "fixed left-0 top-0 h-screen bg-sidebar border-r border-sidebar-border flex flex-col transition-all duration-300 z-50",
           collapsed ? "w-[72px]" : "w-64",
           "transform lg:translate-x-0",
-          collapsed ? "-translate-x-full lg:translate-x-0" : "translate-x-0"
+          collapsed ? "-translate-x-full lg:translate-x-0" : "translate-x-0",
+          "shadow-lg lg:shadow-none"
       )}
     >
       {/* Header */}
@@ -65,6 +67,16 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ collapsed, onToggle 
       )}>
         {!collapsed && <Logo size="sm" />}
         {collapsed && <Logo size="sm" showText={false} />}
+        {/* Close button for mobile */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onToggle}
+          className="lg:hidden h-8 w-8 rounded-lg hover:bg-sidebar-accent"
+          aria-label="Fechar menu"
+        >
+          <X size={18} className="text-sidebar-foreground" />
+        </Button>
       </div>
 
       {/* Navigation */}
