@@ -148,11 +148,11 @@ export const StudentDashboard: React.FC = () => {
         sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-64",
         "w-full"
       )}>
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+        <div className="px-4 sm:px-8 lg:px-12 pt-5 pb-5 max-w-7xl mx-auto">
           {/* Header */}
           <header className="mb-6 sm:mb-8">
             <h1 className="text-xl sm:text-2xl font-bold text-foreground mb-1">
-              Olá! 👋
+              Olá!
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground">
               {courses.length === 0
