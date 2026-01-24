@@ -430,7 +430,7 @@ export const CourseEdit: React.FC = () => {
                       ) : (
                         certificateTemplates.map((template) => (
                           <SelectItem key={template.id} value={template.id.toString()}>
-                            {template.name} {template.description ? `- ${template.description}` : ''}
+                            {template.name} {template.description ? `- ${template.description}` : ''} ({template.template_path})
                           </SelectItem>
                         ))
                       )}
