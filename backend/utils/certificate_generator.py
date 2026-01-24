@@ -2,6 +2,12 @@
 Utilitário para gerar PDFs de certificados usando o template ConsulTech NR 12
 Usa o PDF template existente e adiciona nome, data e assinatura nas posições corretas
 """
+import sys
+from pathlib import Path
+
+# Adicionar o diretório backend ao path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.colors import black

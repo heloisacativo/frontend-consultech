@@ -9,7 +9,7 @@ from pypdf import PdfReader, PdfWriter
 from io import BytesIO
 
 # --- CONFIGURAÇÕES ---
-TEMPLATE_PATH = "certificados/certificadonr12.pdf" 
+TEMPLATE_PATH = "backend/certificados/certificadonr33.pdf" 
 OUTPUT_PATH = "teste_visual_corrigido.pdf"
 
 # Dados de Teste (Use um nome curto e um longo para testar se quiser)
@@ -19,8 +19,8 @@ LOCAL_CURSO = "MANAUS/AM"
 CPF_ALUNO = "123.456.789-00"
 
 # --- AJUSTE ESTES VALORES AQUI PARA MOVER OS ELEMENTOS ---
-DATA_X_PCT = 0.18    # Posição X da Data
-LOCAL_X_PCT = 0.77   # Posição X do Local
+DATA_X_PCT = 0.23    # Posição X da Data
+LOCAL_X_PCT = 0.73   # Posição X do Local
 
 # --- CONFIGURAÇÃO DA ASSINATURA ---
 # IMPORTANTE: Agora este valor representa o CENTRO da assinatura, não o início.
@@ -52,11 +52,11 @@ def gerar_teste_corrigido():
 
         # 2. DATA
         c.setFont("Helvetica-Bold", 17)
-        c.drawString(width * DATA_X_PCT, height * 0.435, DATA_CONCLUSAO)
+        c.drawString(width * DATA_X_PCT, height * 0.482, DATA_CONCLUSAO)
 
         # 3. LOCAL
         c.setFont("Helvetica-Bold", 17)
-        c.drawString(width * LOCAL_X_PCT, height * 0.435, LOCAL_CURSO)
+        c.drawString(width * LOCAL_X_PCT, height * 0.450, LOCAL_CURSO)
 
         # 4. ÁREA DA ASSINATURA (CENTRALIZADA)
         # -------------------------------------------------
