@@ -5,8 +5,9 @@ Execute este script uma vez para criar os templates padrão
 from pathlib import Path
 import sys
 
-# Adicionar o diretório raiz ao path
+# Adicionar o diretório raiz e backend ao path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from backend.database import db
 from backend.models import CertificateTemplate
@@ -26,18 +27,41 @@ def init_templates():
         # Templates padrão (você pode adicionar mais conforme necessário)
         templates = [
             {
+                'name': 'NR 06',
+                'template_path': 'certificadonr06.pdf',
+                'description': 'Certificado NR 06 - Equipamentos de Proteção Individual - EPI',
+                'is_active': True
+            },
+            {
                 'name': 'NR 12',
                 'template_path': 'certificadonr12.pdf',
                 'description': 'Certificado NR 12 - Segurança no trabalho em Máquinas e Equipamentos',
                 'is_active': True
             },
-            # Adicione mais templates aqui quando tiver os arquivos PDF
-            # {
-            #     'name': 'NR 10',
-            #     'template_path': 'certificadonr10.pdf',
-            #     'description': 'Certificado NR 10 - Segurança em Instalações e Serviços em Eletricidade',
-            #     'is_active': True
-            # },
+            {
+                'name': 'NR 18',
+                'template_path': 'certificadonr18.pdf',
+                'description': 'Certificado NR 18 - Sistema Elétrico de Potência e Comando',
+                'is_active': True
+            },
+            {
+                'name': 'NR 20',
+                'template_path': 'certificadonr20.pdf',
+                'description': 'Certificado NR 20 - Segurança com Inflamáveis e Combustíveis',
+                'is_active': True
+            },
+            {
+                'name': 'NR 33',
+                'template_path': 'certificadonr33.pdf',
+                'description': 'Certificado NR 33 - Segurança e Saúde nos Trabalhos em Espaços Confinados',
+                'is_active': True
+            },
+            {
+                'name': 'NR 35',
+                'template_path': 'certificadonr35.pdf',
+                'description': 'Certificado NR 35 - Trabalho em Altura',
+                'is_active': True
+            },
         ]
         
         for template_data in templates:

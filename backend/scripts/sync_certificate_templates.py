@@ -6,12 +6,12 @@ from pathlib import Path
 import sys
 import re
 
-# Adicionar o diretório raiz ao path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+# Adicionar o diretório backend ao path
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from backend.database import db
-from backend.models import CertificateTemplate
-from backend.app import create_app
+from app import create_app
+from models import CertificateTemplate
+from database import db
 
 def extract_name_from_filename(filename):
     """Extrai um nome legível do nome do arquivo"""
