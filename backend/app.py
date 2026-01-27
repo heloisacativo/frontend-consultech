@@ -25,6 +25,11 @@ def create_app():
     def health_check():
         return jsonify({'status': 'ok', 'message': 'API está funcionando'}), 200
 
+    # Add this new route for the root path
+    @app.route('/', methods=['GET'])
+    def index():
+        return jsonify({'message': 'API is running. Check /api/health for status.'}), 200
+    
     @app.route('/api/my-courses', methods=['GET'])
     def my_courses():
         user_id = request.args.get('user_id', type=int)

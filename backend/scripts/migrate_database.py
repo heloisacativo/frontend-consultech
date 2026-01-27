@@ -5,11 +5,11 @@ Execute este script para atualizar o banco de dados com as novas funcionalidades
 from pathlib import Path
 import sys
 
-# Adicionar o diretório raiz ao path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+# Adicionar o diretório backend ao path
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from backend.database import db
-from backend.app import create_app
+from database import db
+from app import create_app
 from sqlalchemy import text, inspect
 
 def migrate_database():

@@ -5,13 +5,12 @@ Execute este script uma vez para criar os templates padrão
 from pathlib import Path
 import sys
 
-# Adicionar o diretório raiz e backend ao path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+# Adicionar o diretório backend ao path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from backend.database import db
-from backend.models import CertificateTemplate
-from backend.app import create_app
+from database import db
+from models import CertificateTemplate
+from app import create_app
 
 def init_templates():
     """Inicializa os templates de certificado"""
