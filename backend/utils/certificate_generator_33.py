@@ -190,11 +190,15 @@ def gerar_teste_visual_nr33():
     try:
         reader = PdfReader(TEMPLATE_PATH)
         writer = PdfWriter()
-        page = reader.pages[0]
-        writer.add_page(page)
         
-        width = float(page.mediabox.width)
-        height = float(page.mediabox.height)
+        # Add all pages from the template
+        for page in reader.pages:
+            writer.add_page(page)
+        
+        # Get dimensions from the first page
+        first_page = writer.pages[0]
+        width = float(first_page.mediabox.width)
+        height = float(first_page.mediabox.height)
         
         print(f"Dimensões do PDF: {width:.1f} x {height:.1f}")
 

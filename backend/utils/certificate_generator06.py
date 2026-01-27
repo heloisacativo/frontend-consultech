@@ -37,11 +37,15 @@ def generate_certificate_pdf(certificate_number: str, user_name: str, course_cod
     try:
         reader = PdfReader(str(template_path_obj))
         writer = PdfWriter()
-        page = reader.pages[0]
-        writer.add_page(page)
         
-        width = float(page.mediabox.width)
-        height = float(page.mediabox.height)
+        # Add all pages from the template
+        for page in reader.pages:
+            writer.add_page(page)
+        
+        # Get dimensions from the first page for overlay
+        first_page = writer.pages[0]
+        width = float(first_page.mediabox.width)
+        height = float(first_page.mediabox.height)
         
         packet = BytesIO()
         c = canvas.Canvas(packet, pagesize=(width, height))
