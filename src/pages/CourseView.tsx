@@ -450,7 +450,7 @@ export const CourseView: React.FC = () => {
                     <video
                       ref={videoRef}
                       src={currentVideo.video_url.startsWith('/') 
-                        ? `${import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:3001'}${currentVideo.video_url}` 
+                        ? `${import.meta.env.VITE_API_URL?.replace('/api', '')}${currentVideo.video_url}` 
                         : currentVideo.video_url}
                       className="w-full h-full"
                       onTimeUpdate={handleTimeUpdate}

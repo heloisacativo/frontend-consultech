@@ -38,7 +38,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({
   onClick,
 }) => {
   const statusInfo = statusConfig[status];
-  const API_BASE_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:3001';
+  const API_BASE_URL = import.meta.env.VITE_API_URL?.replace('/api', '');
   const imageSrc = imageUrl 
     ? (imageUrl.startsWith('/') ? `${API_BASE_URL}${imageUrl}` : imageUrl)
     : null;

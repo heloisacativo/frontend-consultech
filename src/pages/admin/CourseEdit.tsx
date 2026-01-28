@@ -107,7 +107,7 @@ export const CourseEdit: React.FC = () => {
       });
       
       if (course.image_url) {
-        const API_BASE_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:3001';
+        const API_BASE_URL = import.meta.env.VITE_API_URL?.replace('/api', '');
         setImagePreview(course.image_url.startsWith('/') 
           ? `${API_BASE_URL}${course.image_url}` 
           : course.image_url);
@@ -147,7 +147,7 @@ export const CourseEdit: React.FC = () => {
     const formData = new FormData();
     formData.append('image', file);
     
-    const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+    const API_BASE_URL = import.meta.env.VITE_API_URL;
     const response = await fetch(`${API_BASE_URL}/courses/upload-image`, {
       method: 'POST',
       body: formData

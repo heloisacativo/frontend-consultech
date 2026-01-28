@@ -69,7 +69,7 @@ export const Certificates: React.FC = () => {
         });
         
         // Tentar gerar o PDF
-        const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3001/api'}/certificates/${certificate.id}/generate-pdf`, {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/certificates/${certificate.id}/generate-pdf`, {
           method: 'POST'
         });
         
@@ -94,7 +94,7 @@ export const Certificates: React.FC = () => {
     }
     
     if (certificateUrl) {
-      const API_BASE_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:3001';
+      const API_BASE_URL = import.meta.env.VITE_API_URL?.replace('/api', '');
       const url = certificateUrl.startsWith('/') 
         ? `${API_BASE_URL}${certificateUrl}`
         : certificateUrl;
@@ -116,7 +116,7 @@ export const Certificates: React.FC = () => {
         });
         
         // Tentar gerar o PDF
-        const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3001/api'}/certificates/${certificate.id}/generate-pdf`, {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/certificates/${certificate.id}/generate-pdf`, {
           method: 'POST'
         });
         
@@ -141,7 +141,7 @@ export const Certificates: React.FC = () => {
     }
     
     if (certificateUrl) {
-      const API_BASE_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:3001';
+      const API_BASE_URL = import.meta.env.VITE_API_URL?.replace('/api', '');
       const url = certificateUrl.startsWith('/') 
         ? `${API_BASE_URL}${certificateUrl}`
         : certificateUrl;

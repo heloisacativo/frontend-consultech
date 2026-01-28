@@ -230,7 +230,7 @@ export const Courses: React.FC = () => {
                 const isNotStarted = course.status === 'not-started';
                 
                 const imageUrl = course.image_url;
-                const API_BASE_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:3001';
+                const API_BASE_URL = import.meta.env.VITE_API_URL?.replace('/api', '');
                 const imageSrc = imageUrl 
                   ? (imageUrl.startsWith('/') ? `${API_BASE_URL}${imageUrl}` : imageUrl)
                   : null;
